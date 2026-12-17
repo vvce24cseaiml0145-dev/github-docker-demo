@@ -3,9 +3,11 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = 'github-docker-demo'
+        DOCKER = '/Users/vshashikanth/.docker/bin/docker'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Code fetched from GitHub'
@@ -14,13 +16,15 @@ pipeline {
 
         stage('Build') {
             steps {
+                echo 'Building Java application using Maven'
                 sh '/opt/homebrew/bin/mvn clean package'
             }
         }
 
         stage('Docker Build') {
             steps {
-                sh 'docker build -t $DOCKER_IMAGE .'
+                echo 'Building Docker image'
+                sh '$DOCKER build -t $DOCKER_IMAGE .'
             }
         }
 
@@ -34,10 +38,13 @@ pipeline {
                     )
                 ]) {
                     sh '''
-                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                        docker tag $DOCKER_IMAGE $DOCKER_USER/$DOCKER_IMAGE:latest
-                        docker push $DOCKER_USER/$DOCKER_IMAGE:latest
-                        docker logout
+                        echo "$DOCKER_PASS" | "$DOCKER" login -u "$DOCKER_USER" --password-stdin
+
+                        "$DOCKER" tag "$DOCKER_IMAGE" "$DOCKER_USER/$DOCKER_IMAGE:latest"
+
+                        "$DOCKER" push "$DOCKER_USER/$DOCKER_IMAGE:latest"
+
+                        "$DOCKER" logout
                     '''
                 }
             }
