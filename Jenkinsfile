@@ -1,13 +1,12 @@
 pipeline {
     agent any
 
-   environment {
-    DOCKER_IMAGE = 'github-docker-demo'
-    DOCKER = '/Users/vshashikanth/.docker/bin/docker'
-    'PATH+DOCKER' = '/Users/vshashikanth/.docker/bin'
-}
-    stages {
+    environment {
+        DOCKER_IMAGE = 'github-docker-demo'
+        DOCKER = '/Users/vshashikanth/.docker/bin/docker'
+    }
 
+    stages {
         stage('Checkout') {
             steps {
                 echo 'Code fetched from GitHub'
@@ -24,7 +23,10 @@ pipeline {
         stage('Docker Build') {
             steps {
                 echo 'Building Docker image'
-                sh '$DOCKER build -t $DOCKER_IMAGE .'
+                sh '''
+                    export PATH="/Users/vshashikanth/.docker/bin:$PATH"
+                    "$DOCKER" build -t "$DOCKER_IMAGE" .
+                '''
             }
         }
 
@@ -38,6 +40,8 @@ pipeline {
                     )
                 ]) {
                     sh '''
+                        export PATH="/Users/vshashikanth/.docker/bin:$PATH"
+
                         echo "$DOCKER_PASS" | "$DOCKER" login -u "$DOCKER_USER" --password-stdin
 
                         "$DOCKER" tag "$DOCKER_IMAGE" "$DOCKER_USER/$DOCKER_IMAGE:latest"
