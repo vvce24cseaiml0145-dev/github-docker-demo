@@ -1,4 +1,3 @@
-```groovy
 pipeline {
     agent any
 
@@ -7,7 +6,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 echo 'Code fetched from GitHub'
@@ -24,9 +22,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 echo 'Building Docker image'
-                sh '''
-                    docker build -t $DOCKER_IMAGE .
-                '''
+                sh 'docker build -t $DOCKER_IMAGE .'
             }
         }
 
@@ -41,16 +37,14 @@ pipeline {
                 ]) {
                     sh '''
                         echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-
                         docker tag $DOCKER_IMAGE $DOCKER_USER/$DOCKER_IMAGE:latest
-
                         docker push $DOCKER_USER/$DOCKER_IMAGE:latest
-
                         docker logout
                     '''
                 }
             }
         }
     }
+}
 }
 ```
