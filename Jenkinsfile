@@ -1,12 +1,11 @@
 pipeline {
     agent any
 
-    environment {
+   environment {
     DOCKER_IMAGE = 'github-docker-demo'
     DOCKER = '/Users/vshashikanth/.docker/bin/docker'
-    PATH+DOCKER = '/Users/vshashikanth/.docker/bin'
+    'PATH+DOCKER' = '/Users/vshashikanth/.docker/bin'
 }
-
     stages {
 
         stage('Checkout') {
